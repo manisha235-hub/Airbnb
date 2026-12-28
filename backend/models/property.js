@@ -24,10 +24,22 @@ const propertySchema=new mongoose.Schema({
         type:[String],
         default:[]
     },
+    coordinates:{
+        latitude:{
+            type:Number
+        },
+        longitude:{
+            type:Number
+        }
+    },
     host:{
         type:mongoose.Schema.Types.ObjectId,
         ref:"User",
         required:true
+    },
+    images:{
+        type:[String],
+        default:[]
     }
     },{timestamps:true});
 const Property=mongoose.model("Property",propertySchema);

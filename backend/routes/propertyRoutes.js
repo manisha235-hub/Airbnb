@@ -12,7 +12,7 @@ router.post("/",authMiddleware,async(req,res)=>{
             pricePerNight,
             maxGuests,
             propertyType,
-            images
+            images,
         }=req.body;
         const newProprty=new Property({
             title,
@@ -254,7 +254,7 @@ router.put("/:id",authMiddleware,async(req,res)=>{
         const updateProperty=await Property.findByIdAndUpdate(
             req.params.id,
             req.body,
-            {new:true,runValidators:true}
+            {returnDocument:'after',runValidators:true}
         );
         res.status(200).json({
             message:"Property update successfully",

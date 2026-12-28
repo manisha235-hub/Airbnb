@@ -1,5 +1,6 @@
 import {useState}from 'react';
 import API from '../services/api';
+import{useNavigate} from 'react-router-dom';
 function Register(){
     const navigate=useNavigate();
     const [formData,setFormData]=useState({
