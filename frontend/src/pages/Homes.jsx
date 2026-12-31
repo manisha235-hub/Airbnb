@@ -21,6 +21,9 @@ function Homes(){
         };
         fetchProperties();
     },[]);
+    const openPropertyDetails=(propertyId)=>{
+        navigate(`/property/${propertyId}`);
+    }
     return(
         <div className="homes-page">
             <h1>Explore stays around the world</h1>
@@ -30,7 +33,7 @@ function Homes(){
             {!loading && !error && properties.length===0 && (<p>No properties available yet</p>)}
             <div className="property-grid">
   {properties.map((property) => (
-    <div className="property-card" key={property._id}>
+    <div className="property-card" key={property._id} onClick={()=>openPropertyDetails(property._id)} style={{cursor:'pointer'}}>
       {property.images?.length > 0 ? (
         <img src={property.images[0]} alt={property.title} />
       ) : (

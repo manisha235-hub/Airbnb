@@ -14,7 +14,7 @@ router.post("/",authMiddleware,async(req,res)=>{
             propertyType,
             images,
         }=req.body;
-        const newProprty=new Property({
+        const newProperty=new Property({
             title,
             description,
             location,
@@ -26,8 +26,8 @@ router.post("/",authMiddleware,async(req,res)=>{
         });
         await newProprty.save();
         res.status(201).json({
-            message:"Proprty added successfully",
-            property:newProprty
+            message:"Property added successfully",
+            property:newProperty
         });
     }catch(error){
         res.status(500).json({
@@ -219,19 +219,37 @@ router.get("/search",async(req,res)=>{
         });
     }
 });
+router.get("/my-properties",authMiddleware,async(req,res)=>{
+    try{
+        const properties=await Property.find({
+            host:req.userId
+        });
+        res.status(200).json({
+            message:"Your properties retrived successfully",
+            count:properties.length,
+            properties
+        });
+    }catch(error){
+        res.status(500).json({
+            message:"Unable to retrive your properties",
+            error:error.message
+        });
+    }
+});
 router.get("/:id",async(req,res)=>{
     try{
-        const foundProperty=await Property.findById(req.params.id);
-        if(!foundProperty){
+        const property=await Property.findById(req.params.id).populate("host","name");
+        if(!property){
             return res.status(404).json({
                 message:"Property not found"
             });
         }
         res.status(200).json({
             message:"Property retrieved successfully",
-            property:foundProperty
+            property:property
         });
     }catch(error){
+        console.error("Fetch property error:",error);
         res.status(500).json({
             message:"Failed to retrieve property",
             error:error.message
@@ -251,10 +269,22 @@ router.put("/:id",authMiddleware,async(req,res)=>{
                 message:"You are not authorzed to update this property"
             });
         }
+        const allowedFields=["title","description","location","pricePerNight","maxGuests","propertyType","images"];
+        const updates={};
+        allowedFields.forEach((field)=>{
+            if(req.body[field]!==undefined){
+                updates[field]=req.body[field];
+            }
+        });
+        if(Object.keys(updates).length===0){
+            return res.status(400).json({
+                message:"No valid field provided for update"
+            });
+        }
         const updateProperty=await Property.findByIdAndUpdate(
             req.params.id,
-            req.body,
-            {returnDocument:'after',runValidators:true}
+            updates,
+            {new:true,runValidators:true}
         );
         res.status(200).json({
             message:"Property update successfully",
